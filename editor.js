@@ -125,6 +125,8 @@
       }
       case 'vec': case 'bar': case 'hat': {
         const { row, idx } = this.cur, prev = row.c[idx - 1];
+        const inf = this.info[row.id];
+        if (inf && inf.node && inf.node.t === 'acc') { inf.node.k = name; return this.done(); } // تبديل نوع الزخرفة الحالية
         if (prev && (prev.t === 'i' || prev.t === 'n')) {
           row.c.splice(idx - 1, 1, { t: 'acc', k: name, e: R([prev]) }); return this.done();
         }
