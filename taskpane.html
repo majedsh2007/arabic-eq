@@ -175,7 +175,7 @@
     });
     SYMBOLS.forEach((c) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.textContent = c; b.setAttribute('aria-label', c);
+      b.type = 'button'; b.textContent = (c === '→' && dirNow() === 'rtl') ? '←' : c; b.setAttribute('aria-label', c);
       b.onmousedown = (e) => e.preventDefault();
       b.onclick = () => act(() => ed.typeChar(c));
       $('symbols').appendChild(b);

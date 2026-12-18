@@ -104,13 +104,14 @@
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   /* ---------- MathML ---------- */
+  const FLIP = { '→': '←', '⇒': '⇐', '⟶': '⟵', '↦': '↤' };
   function mml(n, h) {
     const S = (x) => mml(x, h);
     switch (n.t) {
       case 'row': return h && h.row ? h.row(n, S) : '<mrow>' + n.c.map(S).join('') + '</mrow>';
       case 'n': return `<mn>${esc(n.v)}</mn>`;
       case 'i': return `<mi mathvariant="normal">${esc(n.v)}</mi>`;
-      case 'o': return n.sym && /[α-ωΔΩ]/.test(n.v) ? `<mi>${n.v}</mi>` : `<mo>${esc(n.v)}</mo>`;
+      case 'o': { const v = h && h.rtl && FLIP[n.v] ? FLIP[n.v] : n.v; return n.sym && /[α-ωΔΩ]/.test(v) ? `<mi>${v}</mi>` : `<mo>${esc(v)}</mo>`; }
       case 'frac': return `<mfrac>${S(n.a)}${S(n.b)}</mfrac>`;
       case 'sqrt': return n.idx ? `<mroot>${S(n.a)}${S(n.idx)}</mroot>` : `<msqrt>${S(n.a)}</msqrt>`;
       case 'sup': return `<msup>${S(n.b)}${S(n.sup)}</msup>`;
@@ -221,8 +222,8 @@
 
   const api = {
     parse,
-    toMathML: (s, dir, ns) => `<math${ns ? ' xmlns="http://www.w3.org/1998/Math/MathML"' : ''} display="block" dir="${dir || 'ltr'}">${mml(parse(s))}</math>`,
-    nodeMathML: (a, dir, ns, h) => `<math${ns ? ' xmlns="http://www.w3.org/1998/Math/MathML"' : ''} display="block" dir="${dir || 'ltr'}">${mml(a, h)}</math>`,
+    toMathML: (s, dir, ns) => `<math${ns ? ' xmlns="http://www.w3.org/1998/Math/MathML"' : ''} display="block" dir="${dir || 'ltr'}">${mml(parse(s), { rtl: dir === 'rtl' })}</math>`,
+    nodeMathML: (a, dir, ns, h) => `<math${ns ? ' xmlns="http://www.w3.org/1998/Math/MathML"' : ''} display="block" dir="${dir || 'ltr'}">${mml(a, Object.assign({}, h, { rtl: dir === 'rtl' }))}</math>`,
     toPackage: (s, o) => pack(parse(s), o),
     nodePackage: pack,
     omml: (s) => omml(parse(s)),
