@@ -8,6 +8,8 @@
     prod: 'prod', 'جداء': 'prod',
     int: 'int', 'تكامل': 'int',
     lim: 'lim', 'نهاية': 'lim',
+    vec: 'vec', 'متجه': 'vec', bar: 'bar', 'شريط': 'bar', hat: 'hat', 'قبعة': 'hat',
+    abs: 'abs', 'مطلق': 'abs', paren: 'paren', 'أقواس': 'paren',
     sin: 'fn', cos: 'fn', tan: 'fn', log: 'fn', ln: 'fn',
   };
   const FN_NAMES = { sin: 'جا', cos: 'جتا', tan: 'ظا', log: 'لو', ln: 'لوط' };
@@ -88,6 +90,9 @@
           if (peek() && peek().k === 'op' && peek().v === '[') { p++; const c = []; while (peek() && !(peek().k === 'op' && peek().v === ']')) { const n = atom(); if (n) c.push(n); } p++; idx = { t: 'row', c }; }
           return { t: 'sqrt', idx, a: group() };
         }
+        if (kind === 'vec' || kind === 'bar' || kind === 'hat') return { t: 'acc', k: kind, e: group() };
+        if (kind === 'abs') return { t: 'delim', k: 'abs', l: '|', r: '|', e: group() };
+        if (kind === 'paren') return { t: 'delim', k: 'paren', l: '(', r: ')', e: group() };
         if (kind === 'sum') return { t: 'nary', ch: '∑', lim: 'und', sub: null, sup: null };
         if (kind === 'prod') return { t: 'nary', ch: '∏', lim: 'und', sub: null, sup: null };
         if (kind === 'int') return { t: 'nary', ch: '∫', lim: 'sub', sub: null, sup: null };
@@ -117,6 +122,8 @@
       case 'sup': return `<msup>${S(n.b)}${S(n.sup)}</msup>`;
       case 'sub': return `<msub>${S(n.b)}${S(n.sub)}</msub>`;
       case 'subsup': return `<msubsup>${S(n.b)}${S(n.sub)}${S(n.sup)}</msubsup>`;
+      case 'acc': { const ch = { vec: h && h.rtl ? '←' : '→', hat: '^', bar: '¯' }[n.k]; return `<mover accent="true">${S(n.e)}<mo>${ch}</mo></mover>`; }
+      case 'delim': return `<mrow><mo fence="true" stretchy="true">${n.l}</mo>${S(n.e)}<mo fence="true" stretchy="true">${n.r}</mo></mrow>`;
       case 'fn': return `<mi mathvariant="normal">${n.v}</mi>`;
       case 'lim': return n.sub ? `<munder><mi mathvariant="normal">${n.name}</mi>${S(n.sub)}</munder>` : `<mi mathvariant="normal">${n.name}</mi>`;
       case 'nary': {
@@ -149,6 +156,10 @@
       case 'sup': return `<m:sSup><m:sSupPr/>${e(n.b)}<m:sup>${omml(n.sup)}</m:sup></m:sSup>`;
       case 'sub': return `<m:sSub><m:sSubPr/>${e(n.b)}<m:sub>${omml(n.sub)}</m:sub></m:sSub>`;
       case 'subsup': return `<m:sSubSup><m:sSubSupPr/>${e(n.b)}<m:sub>${omml(n.sub)}</m:sub><m:sup>${omml(n.sup)}</m:sup></m:sSubSup>`;
+      case 'acc': return n.k === 'bar'
+        ? `<m:bar><m:barPr><m:pos m:val="top"/></m:barPr>${e(n.e)}</m:bar>`
+        : `<m:acc><m:accPr><m:chr m:val="${n.k === 'vec' ? '\u20D7' : '\u0302'}"/></m:accPr>${e(n.e)}</m:acc>`;
+      case 'delim': return `<m:d><m:dPr><m:begChr m:val="${n.l}"/><m:endChr m:val="${n.r}"/></m:dPr>${e(n.e)}</m:d>`;
       case 'fn': return run(n.v, true);
       case 'lim': return n.sub
         ? `<m:limLow><m:limLowPr/><m:e>${run(n.name, true)}</m:e><m:lim>${omml(n.sub)}</m:lim></m:limLow>`
@@ -175,7 +186,7 @@
   }
 
   /* ---------- أدوات الشجرة للمحرر المرئي ---------- */
-  const SLOTS = { frac: ['a', 'b'], sqrt: ['idx', 'a'], sup: ['b', 'sup'], sub: ['b', 'sub'], subsup: ['b', 'sub', 'sup'], nary: ['sub', 'sup'], lim: ['sub'] };
+  const SLOTS = { frac: ['a', 'b'], sqrt: ['idx', 'a'], sup: ['b', 'sup'], sub: ['b', 'sub'], subsup: ['b', 'sub', 'sup'], nary: ['sub', 'sup'], lim: ['sub'], acc: ['e'], delim: ['e'] };
   const mkRow = (c) => ({ t: 'row', c: c || [] });
   function norm(n) { // كل خانة تصبح row، والصفوف المتداخلة تُسطَّح
     if (n.t === 'row') {
@@ -214,6 +225,7 @@
       case 'sup': return g(n.b) + '^' + g(n.sup);
       case 'sub': return g(n.b) + '_' + g(n.sub);
       case 'subsup': return g(n.b) + '_' + g(n.sub) + '^' + g(n.sup);
+      case 'acc': case 'delim': return '\\' + n.k + g(n.e);
       case 'lim': return '\\lim' + (n.sub ? '_' + g(n.sub) : '') + ' ';
       case 'nary': return '\\' + ({ '∑': 'sum', '∏': 'prod', '∫': 'int' })[n.ch] + (n.sub ? '_' + g(n.sub) : '') + (n.sup ? '^' + g(n.sup) : '') + ' ';
     }

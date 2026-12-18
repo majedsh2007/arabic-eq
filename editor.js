@@ -8,11 +8,11 @@
   const LOGICAL = {
     frac: (n) => [n.a, n.b], sqrt: (n) => (n.idx ? [n.idx, n.a] : [n.a]),
     sup: (n) => [n.b, n.sup], sub: (n) => [n.b, n.sub], subsup: (n) => [n.b, n.sub, n.sup],
-    nary: (n) => [n.sub, n.sup], lim: (n) => [n.sub],
+    nary: (n) => [n.sub, n.sup], lim: (n) => [n.sub], acc: (n) => [n.e], delim: (n) => [n.e],
   };
   const VERTICAL = {
     frac: (n) => [n.a, n.b], sqrt: (n) => [n.a], sup: (n) => [n.sup, n.b], sub: (n) => [n.b, n.sub],
-    subsup: (n) => [n.sup, n.b, n.sub], nary: (n) => [n.sup, n.sub], lim: (n) => [n.sub],
+    subsup: (n) => [n.sup, n.b, n.sub], nary: (n) => [n.sup, n.sub], lim: (n) => [n.sub], acc: (n) => [n.e], delim: (n) => [n.e],
   };
   const slotsOf = (n) => (LOGICAL[n.t] ? LOGICAL[n.t](n) : []);
   const GREEK = 'αβγδθλμπρσφωεΔΩ';
@@ -123,6 +123,15 @@
         const n = { t: 'nary', ch: { sum: '∑', prod: '∏', int: '∫' }[name], lim: name === 'int' ? 'sub' : 'und', sub: R(), sup: R() };
         return this.insertComposite(n, n.sub);
       }
+      case 'vec': case 'bar': case 'hat': {
+        const { row, idx } = this.cur, prev = row.c[idx - 1];
+        if (prev && (prev.t === 'i' || prev.t === 'n')) {
+          row.c.splice(idx - 1, 1, { t: 'acc', k: name, e: R([prev]) }); return this.done();
+        }
+        const n = { t: 'acc', k: name, e: R() }; return this.insertComposite(n, n.e);
+      }
+      case 'abs': { const n = { t: 'delim', k: 'abs', l: '|', r: '|', e: R() }; return this.insertComposite(n, n.e); }
+      case 'paren': { const n = { t: 'delim', k: 'paren', l: '(', r: ')', e: R() }; return this.insertComposite(n, n.e); }
       case 'lim': { const n = { t: 'lim', name: 'نهـــا', sub: R() }; return this.insertComposite(n, n.sub); }
     }
   };
