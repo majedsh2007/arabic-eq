@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المعادلات العربية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital@0;1&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+  :root {
+    --navy: #16365c; --blue: #1d5a8e; --gold: #c8a45a; --orange: #e8922a;
+    --ink: #17283b; --muted: #5d6b7c; --line: #d9dfe7; --wash: #f4f7fb; --paper: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e8edf3; --muted: #9fb0c3; --line: #2c3f55; --wash: #12243a; --paper: #0d1b2d; --blue: #6fb0e6; --navy: #cfe2f5; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; font-size: 14px; }
+  main { padding: 14px 14px 8px; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 14px; border-bottom: 3px double var(--gold); }
+  header img { width: 56px; height: 56px; flex: none; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+  header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  h2 { margin: 16px 0 6px; font-size: 13px; font-weight: 600; color: var(--blue); }
+  textarea {
+    width: 100%; min-height: 84px; resize: vertical; padding: 10px; border: 1.5px solid var(--line); border-radius: 8px;
+    font: 17px/1.6 'Amiri', serif; color: var(--ink); background: var(--paper); direction: ltr; text-align: left; unicode-bidi: plaintext;
+  }
+  textarea:focus-visible, button:focus-visible { outline: 3px solid var(--orange); outline-offset: 1px; }
+
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .grid.sym { grid-template-columns: repeat(8, 1fr); }
+  button { font-family: inherit; cursor: pointer; border: 1.5px solid var(--line); background: var(--wash); color: var(--ink); border-radius: 7px; padding: 7px 2px; font-size: 13px; }
+  button:hover { border-color: var(--blue); }
+  .grid.sym button { font: 17px 'Amiri', serif; padding: 4px 0; }
+  .tpl { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .tpl math { font-size: 15px; }
+  .tpl small { font-size: 11px; color: var(--muted); }
+
+  .eqmath { font-family: 'Cambria Math', 'Sakkal Majalla', 'Traditional Arabic', 'Amiri', serif; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .modes label { display: flex; gap: 6px; align-items: flex-start; padding: 8px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 12.5px; line-height: 1.4; cursor: pointer; }
+  .modes label:has(input:checked) { border-color: var(--blue); background: var(--wash); }
+  .modes b { display: block; color: var(--navy); font-size: 13px; }
+  #edit { width: 100%; margin-top: 6px; }
+  .preview { min-height: 74px; display: flex; align-items: center; justify-content: center; padding: 10px; border: 1.5px dashed var(--gold); border-radius: 8px; background: var(--wash); font-size: 24px; overflow-x: auto; }
+  .canvas { min-height: 96px; cursor: text; user-select: none; }
+  .canvas:focus { outline: none; border-color: var(--blue); border-style: solid; box-shadow: 0 0 0 3px rgba(29,90,142,.18); }
+  .canvas math { font-size: 28px; }
+  .canvas .ph { border: 1px dashed var(--blue); }
+  .canvas .act { background: rgba(232,146,42,.10); border-radius: 3px; }
+  .canvas .act > .ph { background: rgba(232,146,42,.35); border: 1px solid var(--orange); }
+  .canvas .caret { background: var(--orange); animation: blink 1s steps(1) infinite; }
+  .canvas:not(:focus) .caret { opacity: 0; animation: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .hint kbd { font: inherit; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--wash); }
+  details { margin-top: 10px; font-size: 12.5px; }
+  details summary { cursor: pointer; color: var(--blue); }
+  .row2 { display: flex; gap: 6px; margin-top: 8px; }
+  .row2 button { flex: 1; }
+  .preview.empty { font-size: 13px; color: var(--muted); font-family: 'Cairo', sans-serif; }
+
+  .opts { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; }
+  .opts label { display: flex; gap: 6px; align-items: center; }
+  #insert { width: 100%; margin-top: 12px; padding: 11px; font-size: 15px; font-weight: 700; color: #fff; background: var(--blue); border-color: var(--blue); }
+  #insert:hover { background: var(--navy); border-color: var(--navy); }
+  #status { min-height: 20px; margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+  #status.err { color: #b3261e; }
+  #status.ok { color: #1a7f4b; }
+
+  footer { margin: 14px 14px 12px; padding-top: 10px; border-top: 1px solid var(--line); text-align: center; font-size: 12.5px; color: var(--muted); }
+  footer strong { color: var(--navy); }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/logo.png" alt="شعار الأستاذ ماجد شلالده">
+  <div>
+    <h1>المعادلات العربية</h1>
+    <p>اكتب أو اضغط القوالب، ثم أدرج المعادلة في المستند</p>
+  </div>
+</header>
+
+<main>
+  <h2>القوالب</h2>
+  <div class="grid" id="templates"></div>
+
+  <h2>رموز وحروف</h2>
+  <div class="grid sym" id="symbols"></div>
+
+  <h2>نوع الإدراج</h2>
+  <div class="modes">
+    <label><input type="radio" name="mode" value="arabic" checked><span><b>عربي من اليمين</b>الجذر والنهاية مقلوبة؛ تُدرج كصورة</span></label>
+    <label><input type="radio" name="mode" value="word"><span><b>معادلة Word</b>قابلة للتحرير؛ من اليسار</span></label>
+  </div>
+
+  <h2>الأرقام</h2>
+  <div class="modes">
+    <label><input type="radio" name="digits" value="ar" checked><span><b>عربية ٠١٢٣</b></span></label>
+    <label><input type="radio" name="digits" value="en"><span><b>إنجليزية 0123</b></span></label>
+  </div>
+
+  <h2>اكتب المعادلة هنا</h2>
+  <div class="preview eqmath canvas" id="canvas" tabindex="0" role="textbox" aria-label="محرر المعادلة"></div>
+  <p class="hint">انقر داخل المربع ثم اكتب. <kbd>Tab</kbd> للانتقال للخانة التالية، <kbd>مسافة</kbd> أو الأسهم للخروج من الأس والكسر، <kbd>/</kbd> يصنع كسراً، <kbd>^</kbd> أساً، <kbd>_</kbd> دليلاً، <kbd>Enter</kbd> للإدراج.</p>
+  <div class="row2"><button type="button" id="clear">مسح الكل</button></div>
+
+  <details>
+    <summary>الصيغة النصية (متقدم)</summary>
+    <textarea id="src" spellcheck="false" aria-label="الصيغة النصية" placeholder="\frac{أ}{ب}"></textarea>
+  </details>
+
+  <div class="opts">
+    <label><input type="checkbox" id="display" checked> معادلة في سطر مستقل (متوسطة)</label>
+  </div>
+  <button id="insert">إدراج في المستند</button>
+  <button id="edit" type="button">تحرير المعادلة المحددة (العربية)</button>
+  <p id="status" role="status"></p>
+</main>
+
+<footer>إعداد الأستاذ <strong>ماجد شلالده</strong></footer>
+
+<script src="engine.js"></script>
+<script src="editor.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('canvas'), srcBox = $('src'), status = $('status');
+  const ed = new EqEditor.Model();
+
+  const TEMPLATES = [
+    { id: 'frac', n: 'كسر', m: '\\frac{أ}{ب}' },
+    { id: 'sqrt', n: 'جذر', m: '\\sqrt{س}' },
+    { id: 'root', n: 'جذر نوني', m: '\\sqrt[3]{س}' },
+    { id: 'sup', n: 'أس', m: '{س}^{2}' },
+    { id: 'sub', n: 'دليل', m: '{س}_{1}' },
+    { id: 'subsup', n: 'أس ودليل', m: '{س}_{1}^{2}' },
+    { id: 'sum', n: 'مجموع', m: '\\sum_{ن=1}^{ك}' },
+    { id: 'prod', n: 'جداء', m: '\\prod_{ن=1}^{ك}' },
+    { id: 'int', n: 'تكامل', m: '\\int_{أ}^{ب}' },
+    { id: 'lim', n: 'نهاية', m: '\\lim_{س\\to 0}' },
+  ];
+  const SYMBOLS = ['س','ص','ع','ك','أ','ب','ج','ل','π','θ','α','β','Δ','ω','φ','μ','=','≠','≤','≥','±','×','÷','∞','∴','∵','°','→','(',')','[',']','+','-'];
+  const DIGITS = [0,1,2,3,4,5,6,7,8,9];
+
+  const mode = () => document.querySelector('input[name=mode]:checked').value;
+  const dirNow = () => (mode() === 'arabic' ? 'rtl' : 'ltr');
+
+  function draw(syncSrc) {
+    canvas.innerHTML = ed.render(dirNow());
+    if (syncSrc !== false) srcBox.value = ed.source();
+  }
+  const act = (fn) => { fn(); draw(); canvas.focus(); };
+
+  function buildButtons() {
+    $('templates').innerHTML = ''; $('symbols').innerHTML = '';
+    TEMPLATES.forEach((t) => {
+      const b = document.createElement('button');
+      b.className = 'tpl eqmath'; b.type = 'button'; b.title = t.n;
+      b.innerHTML = `<span>${ArabicEq.toMathML(t.m, dirNow())}</span><small>${t.n}</small>`;
+      b.firstChild.firstChild.removeAttribute('display');
+      b.onmousedown = (e) => e.preventDefault();
+      b.onclick = () => act(() => ed.insertTemplate(t.id));
+      $('templates').appendChild(b);
+    });
+    DIGITS.forEach((d) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = ed.digitLabel(d);
+      b.onmousedown = (e) => e.preventDefault();
+      b.onclick = () => act(() => ed.typeChar(String(d)));
+      $('symbols').appendChild(b);
+    });
+    SYMBOLS.forEach((c) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = c; b.setAttribute('aria-label', c);
+      b.onmousedown = (e) => e.preventDefault();
+      b.onclick = () => act(() => ed.typeChar(c));
+      $('symbols').appendChild(b);
+    });
+  }
+  buildButtons();
+  document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => { buildButtons(); draw(false); }));
+  document.querySelectorAll('input[name=digits]').forEach((r) => r.addEventListener('change', () => {
+    ed.setDigits(document.querySelector('input[name=digits]:checked').value);
+    buildButtons(); draw(); canvas.focus();
+  }));
+  $('clear').onclick = () => act(() => ed.clear());
+
+  /* ---- لوحة المفاتيح ---- */
+  canvas.addEventListener('keydown', (e) => {
+    const rtl = dirNow() === 'rtl';
+    let handled = true;
+    switch (e.key) {
+      case 'ArrowLeft': rtl ? ed.fwd() : ed.bwd(); break;
+      case 'ArrowRight': rtl ? ed.bwd() : ed.fwd(); break;
+      case 'ArrowUp': ed.vertical(-1); break;
+      case 'ArrowDown': ed.vertical(1); break;
+      case 'Home': ed.home(); break;
+      case 'End': ed.end(); break;
+      case 'Backspace': ed.backspace(); break;
+      case 'Delete': ed.del(); break;
+      case 'Tab': ed.tab(e.shiftKey); break;
+      case 'Enter': e.preventDefault(); $('insert').click(); return;
+      case 'Escape': $('insert').focus(); return;
+      default:
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) ed.typeChar(e.key);
+        else handled = false;
+    }
+    if (handled) { e.preventDefault(); draw(); }
+  });
+  canvas.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData('text');
+    for (const ch of text.replace(/\s+/g, '')) ed.typeChar(ch);
+    draw();
+  });
+  canvas.addEventListener('mousedown', (e) => {
+    e.preventDefault(); canvas.focus();
+    const el = e.target.closest ? e.target.closest('[data-i],[data-slot]') : null;
+    if (el && el.dataset.i !== undefined) {
+      const r = el.getBoundingClientRect(), mid = r.left + r.width / 2;
+      const after = dirNow() === 'rtl' ? e.clientX < mid : e.clientX > mid;
+      ed.clickAt(+el.dataset.r, +el.dataset.i, after);
+    } else if (el && el.dataset.slot) ed.clickSlot(+el.dataset.slot);
+    else ed.end();
+    draw();
+  });
+  canvas.addEventListener('focus', () => draw(false));
+
+  srcBox.addEventListener('input', () => { try { ed.setSource(srcBox.value); } catch (_) {} draw(false); });
+
+  function say(msg, cls) { status.textContent = msg; status.className = cls || ''; }
+
+  /* ---- صورة PNG من المعادلة (للوضع العربي) ---- */
+  async function toPng(ast) {
+    const style = 'display:inline-block;padding:6px 8px;font-size:24px;white-space:nowrap';
+    const holder = document.createElement('div');
+    holder.className = 'eqmath';
+    holder.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;' + style;
+    holder.innerHTML = ArabicEq.nodeMathML(ast, 'rtl');
+    document.body.appendChild(holder);
+    const r = holder.getBoundingClientRect();
+    const W = Math.ceil(r.width) + 2, H = Math.ceil(r.height) + 2;
+    document.body.removeChild(holder);
+    const fam = "'Cambria Math','Sakkal Majalla','Traditional Arabic',serif";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%">` +
+      `<div xmlns="http://www.w3.org/1999/xhtml" style="${style};font-family:${fam};color:#000">` +
+      ArabicEq.nodeMathML(ast, 'rtl', true) + `</div></foreignObject></svg>`;
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('تعذّر رسم المعادلة')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+    const K = 3, c = document.createElement('canvas');
+    c.width = W * K; c.height = H * K;
+    const g = c.getContext('2d'); g.scale(K, K); g.drawImage(img, 0, 0);
+    return { b64: c.toDataURL('image/png').split(',')[1], W, H };
+  }
+
+  $('insert').onclick = async () => {
+    if (ed.isEmpty()) { say('اكتب معادلة أولاً.', 'err'); return; }
+    if (typeof Word === 'undefined') { say('الإدراج يعمل داخل Word فقط. المحرر يعمل في المتصفح.', 'err'); return; }
+    const ast = ed.exportAst(), v = ArabicEq.toSource(ast);
+    try {
+      if (mode() === 'word') {
+        const pkg = ArabicEq.nodePackage(ast, { display: $('display').checked, rtl: true });
+        await Word.run(async (ctx) => { ctx.document.getSelection().insertOoxml(pkg, 'Replace'); await ctx.sync(); });
+        say('تم إدراج معادلة Word (قابلة للتحرير، من اليسار).', 'ok');
+      } else {
+        const { b64, W, H } = await toPng(ast);
+        await Word.run(async (ctx) => {
+          const sel = ctx.document.getSelection();
+          const pic = sel.insertInlinePictureFromBase64(b64, 'Replace');
+          pic.lockAspectRatio = true;
+          pic.width = W * 0.75; pic.height = H * 0.75; // بكسل -> نقطة
+          pic.altTextTitle = 'ArabicEq';
+          pic.altTextDescription = v;
+          if ($('display').checked) sel.paragraphs.getFirst().alignment = 'Centered';
+          await ctx.sync();
+        });
+        say('تم إدراج المعادلة العربية. لتعديلها حدّدها واضغط «تحرير».', 'ok');
+      }
+    } catch (e) {
+      say('تعذّر الإدراج: ' + (e && e.message ? e.message : e), 'err');
+    }
+  };
+
+  $('edit').onclick = async () => {
+    if (typeof Word === 'undefined') { say('هذا الزر يعمل داخل Word فقط.', 'err'); return; }
+    try {
+      let found = null;
+      await Word.run(async (ctx) => {
+        const pics = ctx.document.getSelection().inlinePictures;
+        pics.load('items/altTextTitle,items/altTextDescription');
+        await ctx.sync();
+        found = pics.items.find((p) => p.altTextTitle === 'ArabicEq');
+      });
+      if (!found) { say('حدّد صورة معادلة عربية أولاً.', 'err'); return; }
+      document.querySelector('input[name=mode][value=arabic]').checked = true;
+      ed.setSource(found.altTextDescription); buildButtons(); draw(); canvas.focus();
+      say('عدّل المعادلة ثم اضغط «إدراج» لتحل محل الصورة المحددة.', 'ok');
+    } catch (e) { say('تعذّرت القراءة: ' + (e && e.message ? e.message : e), 'err'); }
+  };
+
+  draw();
+  if (window.Office && Office.onReady) Office.onReady(() => {});
+</script>
+</body>
+</html>
